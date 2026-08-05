@@ -1,5 +1,5 @@
 """
-pages/6_🚚_Suppliers.py
+pages/6_Suppliers.py
 Supplier scorecard, spend analysis, lead time reliability
 """
 

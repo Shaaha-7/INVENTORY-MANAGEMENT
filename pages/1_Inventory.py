@@ -1,5 +1,5 @@
 """
-pages/1_📦_Inventory.py
+pages/1_Inventory.py
 Complete inventory management with ABC-XYZ matrix, stock health, expiry tracking
 """
 

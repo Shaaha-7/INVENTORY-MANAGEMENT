@@ -1,5 +1,5 @@
 """
-pages/3_💰_Pricing_Optimizer.py
+pages/3_Pricing_Optimizer.py
 Dynamic pricing engine: elasticity estimation, optimal price, markdown engine
 """
 

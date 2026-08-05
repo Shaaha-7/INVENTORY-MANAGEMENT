@@ -1,12 +1,15 @@
-# 🛒 GroceryPOS AI — Profit Intelligence Platform
+# GroceryPOS AI — Profit Intelligence Platform
 
 A full-stack **Streamlit** inventory management system built with a Data Scientist + AI Engineer mindset. Every feature is designed around one goal: **maximising profit**.
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
+git clone https://github.com/Shaaha-7/grocerypos-ai.git
+cd grocerypos-ai
+
 # 1. Install dependencies (Python 3.10+)
 pip install -r requirements.txt
 
@@ -16,11 +19,11 @@ streamlit run app.py
 
 Open http://localhost:8501 in your browser.
 
-> ✅ Works completely standalone — no database or API keys needed. All data is synthetically generated with realistic seasonality, demand patterns, and events.
+> Works completely standalone — no database or API keys needed. All data is synthetically generated with realistic seasonality, demand patterns, and events.
 
 ---
 
-## 🧠 Profit Levers Implemented
+## Profit Levers Implemented
 
 | Module | Profit Lever | How |
 |--------|-------------|-----|
@@ -37,31 +40,31 @@ Open http://localhost:8501 in your browser.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
-grocerypos_ai/
-├── app.py                          # 📊 Main dashboard (entry point)
+grocerypos-ai/
+├── app.py                       # Main dashboard (entry point)
 ├── pages/
-│   ├── 1_📦_Inventory.py          # Stock management + ABC-XYZ
-│   ├── 2_🔮_Demand_Forecast.py    # TFT + statistical forecasting
-│   ├── 3_💰_Pricing_Optimizer.py  # Elasticity + optimal pricing
-│   ├── 4_♻️_Waste_Reduction.py   # Expiry + dead stock
-│   ├── 5_🎯_Promotions.py         # Promo ROI simulator
-│   ├── 6_🚚_Suppliers.py          # Supplier scorecard
-│   ├── 7_📈_Profit_Analytics.py   # Full P&L + cash flow
-│   └── 8_🛒_Sales.py              # Sales history + drill-down
+│   ├── 1_Inventory.py           # Stock management + ABC-XYZ
+│   ├── 2_Demand_Forecast.py     # TFT + statistical forecasting
+│   ├── 3_Pricing_Optimizer.py   # Elasticity + optimal pricing
+│   ├── 4_Waste_Reduction.py     # Expiry + dead stock
+│   ├── 5_Promotions.py          # Promo ROI simulator
+│   ├── 6_Suppliers.py           # Supplier scorecard
+│   ├── 7_Profit_Analytics.py    # Full P&L + cash flow
+│   └── 8_Sales.py               # Sales history + drill-down
 ├── core/
-│   ├── sample_data.py             # Realistic synthetic data generator
-│   └── analytics.py               # All analytics & ML logic
+│   ├── sample_data.py           # Realistic synthetic data generator
+│   └── analytics.py             # All analytics & ML logic
 ├── .streamlit/
-│   └── config.toml                # Dark theme config
+│   └── config.toml              # Dark theme config
 └── requirements.txt
 ```
 
 ---
 
-## 🔬 Analytics Engine (core/analytics.py)
+## Analytics Engine (core/analytics.py)
 
 ### 1. Dynamic Pricing
 - **Price Elasticity** estimated from historical sales using log-log regression
@@ -99,7 +102,7 @@ grocerypos_ai/
 
 ---
 
-## 📊 Sample Data
+## Sample Data
 
 The app generates **120 SKUs** across **8 categories** in **3 stores** (Dubai market):
 - 365 days of sales with UAE seasonality (Ramadan spike, Fri/Sat weekend peak)
@@ -110,7 +113,7 @@ The app generates **120 SKUs** across **8 categories** in **3 stores** (Dubai ma
 
 ---
 
-## 🔌 Connecting to Real Data
+## Connecting to Real Data
 
 Replace the data loading in `core/sample_data.py::get_data()` with:
 
@@ -126,10 +129,16 @@ data = build_dataset(
 
 ---
 
-## 🎯 Key Business Insights Built In
+## Key Business Insights Built In
 
 1. **Pareto Alert**: Which 20% of SKUs drive 80% of profit?
 2. **Waste ROI**: Every 1% reduction in waste = direct bottom-line saving
 3. **Price Power**: Inelastic SKUs (|ε| < 1) = safe margin expansion zone
 4. **Dead Capital**: Dead stock frees working capital when cleared
 5. **Promo Discipline**: The ROI simulator prevents loss-making promotions
+
+---
+
+## Author
+
+**Shabeer Ahamed K**

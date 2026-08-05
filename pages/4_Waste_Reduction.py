@@ -1,5 +1,5 @@
 """
-pages/4_♻️_Waste_Reduction.py
+pages/4_Waste_Reduction.py
 Waste analysis, dead stock detection, and clearance recommendations
 """
 

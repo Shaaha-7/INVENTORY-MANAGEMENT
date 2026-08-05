@@ -1,5 +1,5 @@
 """
-pages/5_🎯_Promotions.py
+pages/5_Promotions.py
 Promotion ROI calculator, active/planned promotions, uplift analysis
 """
 

@@ -1,5 +1,5 @@
 """
-pages/7_📈_Profit_Analytics.py
+pages/7_Profit_Analytics.py
 Deep P&L analysis: margin leaders, category contribution, cash flow projection
 """
 

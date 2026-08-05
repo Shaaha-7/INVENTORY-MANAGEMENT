@@ -1,5 +1,5 @@
 """
-pages/8_🛒_Sales.py
+pages/8_Sales.py
 Sales history, transaction drill-down, revenue trends
 """
 

@@ -1,5 +1,5 @@
 """
-pages/2_🔮_Demand_Forecast.py
+pages/2_Demand_Forecast.py
 AI-powered demand forecasting with TFT model integration
 """
 
