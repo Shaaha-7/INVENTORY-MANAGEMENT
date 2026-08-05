@@ -1,5 +1,5 @@
 """
-pages/6_Suppliers.py
+pages/6.Suppliers.py
 Supplier scorecard, spend analysis, lead time reliability
 """
 
@@ -11,18 +11,23 @@ import plotly.express as px
 from core.sample_data import get_data
 from core.analytics import supplier_scorecard
 
+from pages._auth_header import require_auth
+
 st.set_page_config(page_title="Suppliers | GroceryPOS AI", layout="wide")
+
+# ─── Auth Check ───────────────────────────────────────────────────────────────
+user = require_auth("view_suppliers")
+
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;800&display=swap');
 html,[class*="css"]{font-family:'Syne',sans-serif;}.block-container{padding:1.5rem 2rem;}
 .section-header{font-size:1rem;font-weight:800;color:#00D4AA;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #1f2d45;padding-bottom:8px;margin-bottom:14px;}
 </style>""", unsafe_allow_html=True)
 
-st.markdown("# 🚚 Supplier Intelligence")
+st.markdown("# Supplier Intelligence")
 st.markdown("*Scorecard, spend concentration, lead time reliability, negotiation leverage*")
 
-data = get_data(r"C:\Users\newadmin\OneDrive\Desktop\grocerypos_ai\sample_data")
-
+data     = get_data()
 purchases= data["purchases"]
 products = data["products"]
 
@@ -125,4 +130,4 @@ st.dataframe(
 )
 
 csv = pur_disp.to_csv(index=False)
-st.download_button("⬇️ Export Purchase History", csv, "purchases.csv", "text/csv")
+st.download_button("Export Purchase History", csv, "purchases.csv", "text/csv")

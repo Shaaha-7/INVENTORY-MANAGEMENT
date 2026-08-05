@@ -1,5 +1,5 @@
 """
-pages/5_Promotions.py
+pages/5.Promotions.py
 Promotion ROI calculator, active/planned promotions, uplift analysis
 """
 
@@ -13,7 +13,13 @@ from datetime import datetime, timedelta
 from core.sample_data import get_data
 from core.analytics import promo_roi
 
+from pages._auth_header import require_auth
+
 st.set_page_config(page_title="Promotions | GroceryPOS AI", layout="wide")
+
+# ─── Auth Check ───────────────────────────────────────────────────────────────
+user = require_auth("view_promotions")
+
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;800&display=swap');
 html,[class*="css"]{font-family:'Syne',sans-serif;}.block-container{padding:1.5rem 2rem;}
@@ -22,16 +28,15 @@ html,[class*="css"]{font-family:'Syne',sans-serif;}.block-container{padding:1.5r
 .roi-neg{color:#EF4444;font-weight:700;font-family:'JetBrains Mono',monospace;}
 </style>""", unsafe_allow_html=True)
 
-st.markdown("# 🎯 Promotions ROI Manager")
+st.markdown("# Promotions ROI Manager")
 st.markdown("*Model promotion profitability before launch. Only run promos with positive incremental profit.*")
 
-data = get_data(r"C:\Users\newadmin\OneDrive\Desktop\grocerypos_ai\sample_data")
-
+data       = get_data()
 products   = data["products"]
 sales_df   = data["sales"]
 promos_df  = data["promotions"]
 
-tabs = st.tabs(["📋 Active Promotions", "🧮 ROI Calculator", "📊 Promo Performance"])
+tabs = st.tabs([" Active Promotions", " ROI Calculator", " Promo Performance"])
 
 # ─── Tab 1: Active Promotions ─────────────────────────────────────────────────
 with tabs[0]:
@@ -57,7 +62,7 @@ with tabs[0]:
             with c1:
                 st.markdown(f"**{promo['name']}**")
                 st.caption(f"{promo['sku_code']} | {promo['start'].strftime('%d %b')} – {promo['end'].strftime('%d %b %Y')}")
-            c2.markdown(f"<span style='color:{color};font-weight:700'>⬤ {promo['status']}</span>", unsafe_allow_html=True)
+            c2.markdown(f"<span style='color:{color};font-weight:700'> {promo['status']}</span>", unsafe_allow_html=True)
             c3.metric("Discount", f"{promo['discount_pct']}%")
             c4.metric("Exp. Uplift", f"+{promo['uplift_pct']}%")
             with c5:
@@ -101,7 +106,7 @@ with tabs[1]:
         c1.metric("Promo Price", f"AED {promo_price:.2f}",
                   delta=f"-AED {regular_price - promo_price:.2f}")
         c2.metric("ROI", f"{result['roi_pct']:.1f}%",
-                  delta="Profitable ✅" if result["profitable"] else "Loss ❌",
+                  delta="Profitable " if result["profitable"] else "Loss ",
                   delta_color="normal" if result["profitable"] else "inverse")
 
         c3,c4 = st.columns(2)
@@ -115,7 +120,7 @@ with tabs[1]:
         st.markdown(f"""
         <div style="background:#111827;border:1px solid #1f2d45;border-left:4px solid {color};
                     border-radius:8px;padding:16px 20px;margin-top:12px;">
-        <b>{'✅ PROFITABLE — RUN THIS PROMOTION' if result['profitable'] else '❌ NOT PROFITABLE — DO NOT RUN'}</b><br><br>
+        <b>{' PROFITABLE — RUN THIS PROMOTION' if result['profitable'] else ' NOT PROFITABLE — DO NOT RUN'}</b><br><br>
         Baseline Profit (no promo): AED {result['baseline_profit']:.2f}<br>
         Promo Period Profit: AED {result['promo_profit']:.2f}<br>
         Incremental Profit: <b>AED {result['incremental_profit']:.2f}</b><br>
@@ -155,7 +160,7 @@ with tabs[1]:
         yaxis=dict(title="Demand Uplift %"),
     )
     st.plotly_chart(fig_heat, use_container_width=True)
-    st.caption("🟢 Green = profitable | 🔴 Red = loss-making | Use this to find the safe discount zone for each SKU")
+    st.caption("Green = profitable |  Red = loss-making | Use this to find the safe discount zone for each SKU")
 
 
 # ─── Tab 3: Promo Performance ─────────────────────────────────────────────────
@@ -189,9 +194,9 @@ with tabs[2]:
             "Actual Uplift %"  : round(actual_uplift, 1),
             "Promo Revenue"   : round(rev_promo, 2),
             "Promo Profit"    : round(profit_promo, 2),
-            "Performance"     : "✅ Exceeded" if actual_uplift > promo["uplift_pct"]
-                                else "⚠ Below Target" if actual_uplift > 0
-                                else "❌ No Uplift",
+            "Performance"     : " Exceeded" if actual_uplift > promo["uplift_pct"]
+                                else " Below Target" if actual_uplift > 0
+                                else " No Uplift",
         })
 
     perf_df = pd.DataFrame(perf_rows)

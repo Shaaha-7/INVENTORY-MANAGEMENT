@@ -1,5 +1,5 @@
 """
-pages/1_Inventory.py
+pages/1.Inventory.py
 Complete inventory management with ABC-XYZ matrix, stock health, expiry tracking
 """
 
@@ -10,8 +10,12 @@ import plotly.express as px
 from datetime import datetime
 
 from core.sample_data import get_data
+from pages._auth_header import require_auth
 
 st.set_page_config(page_title="Inventory | GroceryPOS AI", layout="wide")
+
+# ─── Auth Check ───────────────────────────────────────────────────────────────
+user = require_auth("view_inventory")
 
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;800&display=swap');
@@ -20,10 +24,9 @@ html,[class*="css"]{font-family:'Syne',sans-serif;}
 .section-header{font-size:1rem;font-weight:800;color:#00D4AA;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #1f2d45;padding-bottom:8px;margin-bottom:14px;}
 </style>""", unsafe_allow_html=True)
 
-st.markdown("# 📦 Inventory Management")
+st.markdown("# Inventory Management")
 
-data = get_data(r"C:\Users\newadmin\OneDrive\Desktop\grocerypos_ai\sample_data")
-
+data = get_data()
 products_df = data["products"].copy()
 
 # ─── Filters ──────────────────────────────────────────────────────────────────
@@ -168,7 +171,7 @@ if len(expiry_df):
     )
     st.plotly_chart(fig_exp, use_container_width=True)
 else:
-    st.success("✅ No items expiring within 30 days in this selection.")
+    st.success("No items expiring within 30 days in this selection.")
 
 # ─── Product Table ────────────────────────────────────────────────────────────
 st.markdown('<div class="section-header">Product Catalog</div>', unsafe_allow_html=True)
@@ -198,4 +201,4 @@ st.dataframe(
 )
 
 csv = display_df.to_csv(index=False)
-st.download_button("⬇️ Export CSV", csv, "inventory.csv", "text/csv")
+st.download_button("Export CSV", csv, "inventory.csv", "text/csv")

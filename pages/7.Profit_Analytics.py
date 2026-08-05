@@ -1,5 +1,5 @@
 """
-pages/7_Profit_Analytics.py
+pages/7.Profit_Analytics.py
 Deep P&L analysis: margin leaders, category contribution, cash flow projection
 """
 
@@ -12,18 +12,23 @@ import numpy as np
 from core.sample_data import get_data
 from core.analytics import profit_attribution, cash_flow_projection
 
+from pages._auth_header import require_auth
+
 st.set_page_config(page_title="Profit Analytics | GroceryPOS AI", layout="wide")
+
+# ─── Auth Check ───────────────────────────────────────────────────────────────
+user = require_auth("view_analytics")
+
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;800&display=swap');
 html,[class*="css"]{font-family:'Syne',sans-serif;}.block-container{padding:1.5rem 2rem;}
 .section-header{font-size:1rem;font-weight:800;color:#00D4AA;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #1f2d45;padding-bottom:8px;margin-bottom:14px;}
 </style>""", unsafe_allow_html=True)
 
-st.markdown("# 📈 Profit Analytics")
+st.markdown("# Profit Analytics")
 st.markdown("*Full P&L breakdown, margin champions, cash flow projection, and contribution analysis*")
 
-data = get_data(r"C:\Users\newadmin\OneDrive\Desktop\grocerypos_ai\sample_data")
-
+data       = get_data()
 sales_df   = data["sales"]
 purchases  = data["purchases"]
 waste_df   = data["waste"]
@@ -85,7 +90,7 @@ st.plotly_chart(fig_wf, use_container_width=True)
 col_lead, col_lag = st.columns(2)
 
 with col_lead:
-    st.markdown('<div class="section-header">🏆 Margin Champions (Top 10)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"> Margin Champions (Top 10)</div>', unsafe_allow_html=True)
     leaders = pa["margin_leaders"].copy()
     leaders["margin_pct"] = leaders["margin_pct"].astype(str) + "%"
     leaders["profit"] = leaders["profit"].round(2)
@@ -101,7 +106,7 @@ with col_lead:
     )
 
 with col_lag:
-    st.markdown('<div class="section-header">⚠️ Margin Laggards (Bottom 10)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"> Margin Laggards (Bottom 10)</div>', unsafe_allow_html=True)
     laggards = pa["margin_laggards"].copy()
     laggards["margin_pct"] = laggards["margin_pct"].astype(str) + "%"
     laggards["profit"] = laggards["profit"].round(2)
@@ -152,7 +157,7 @@ fig_pareto.update_layout(
 st.plotly_chart(fig_pareto, use_container_width=True)
 
 # ─── Cash Flow Projection ──────────────────────────────────────────────────────
-st.markdown('<div class="section-header">📊 8-Week Cash Flow Projection</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-header"> 8-Week Cash Flow Projection</div>', unsafe_allow_html=True)
 
 cf_df = cash_flow_projection(sales_df, purchases)
 
@@ -183,7 +188,7 @@ fig_cf.update_layout(
 )
 st.plotly_chart(fig_cf, use_container_width=True)
 
-st.caption("📌 Projection based on 8-week trailing averages with ±10% noise simulation. Use for working capital planning only.")
+st.caption("Projection based on 8-week trailing averages with ±10% noise simulation. Use for working capital planning only.")
 
 # ─── Brand Performance ────────────────────────────────────────────────────────
 st.markdown('<div class="section-header">Brand Performance Ranking</div>', unsafe_allow_html=True)

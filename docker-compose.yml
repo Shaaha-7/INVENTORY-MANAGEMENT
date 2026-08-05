@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  # Main Application
+  grocerypos-ai:
+    build: .
+    container_name: grocerypos_ai
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./backups:/app/backups
+      - ./logs:/app/logs
+    environment:
+      - ENVIRONMENT=production
+      - SECRET_KEY=${SECRET_KEY}
+      - DB_TYPE=${DB_TYPE:-sqlite}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+    restart: unless-stopped
+    networks:
+      - grocerypos-network
+    depends_on:
+      - postgres
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # PostgreSQL Database (optional - can use SQLite instead)
+  postgres:
+    image: postgres:15-alpine
+    container_name: grocerypos_postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-grocerypos}
+      POSTGRES_USER: ${DB_USER:-grocerypos}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./backups:/backups
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - grocerypos-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-grocerypos}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache (optional - for session management)
+  redis:
+    image: redis:7-alpine
+    container_name: grocerypos_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+    networks:
+      - grocerypos-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Nginx Reverse Proxy (optional - for SSL/TLS)
+  nginx:
+    image: nginx:alpine
+    container_name: grocerypos_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - grocerypos-ai
+    restart: unless-stopped
+    networks:
+      - grocerypos-network
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  grocerypos-network:
+    driver: bridge

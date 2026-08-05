@@ -1,5 +1,5 @@
 """
-pages/3_Pricing_Optimizer.py
+pages/3.Pricing_Optimizer.py
 Dynamic pricing engine: elasticity estimation, optimal price, markdown engine
 """
 
@@ -12,7 +12,13 @@ import numpy as np
 from core.sample_data import get_data
 from core.analytics import price_elasticity, optimal_price, markdown_price
 
+from pages._auth_header import require_auth
+
 st.set_page_config(page_title="Pricing | GroceryPOS AI", layout="wide")
+
+# ─── Auth Check ───────────────────────────────────────────────────────────────
+user = require_auth("view_pricing")
+
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;800&display=swap');
 html,[class*="css"]{font-family:'Syne',sans-serif;}.block-container{padding:1.5rem 2rem;}
@@ -21,15 +27,14 @@ html,[class*="css"]{font-family:'Syne',sans-serif;}.block-container{padding:1.5r
 .rec-increase{border-left:4px solid #00D4AA;} .rec-decrease{border-left:4px solid #F59E0B;} .rec-markdown{border-left:4px solid #EF4444;}
 </style>""", unsafe_allow_html=True)
 
-st.markdown("# 💰 Dynamic Pricing Optimizer")
+st.markdown("# Dynamic Pricing Optimizer")
 st.markdown("*Maximise margin using price elasticity + markup optimisation + markdown clearance*")
 
-data = get_data(r"C:\Users\newadmin\OneDrive\Desktop\grocerypos_ai\sample_data")
-
+data     = get_data()
 products = data["products"]
 sales_df = data["sales"]
 
-tabs = st.tabs(["📈 Price Optimiser", "🔻 Markdown Engine", "📊 Price Sensitivity Map"])
+tabs = st.tabs([" Price Optimiser", " Markdown Engine", " Price Sensitivity Map"])
 
 # ─── Tab 1: Price Optimiser ───────────────────────────────────────────────────
 with tabs[0]:
@@ -73,9 +78,9 @@ with tabs[0]:
         rec_class = "rec-increase" if result["recommendation"] == "Increase" else "rec-decrease"
         st.markdown(f"""
         <div class="insight-box {rec_class}">
-        <b>{'📈 RECOMMENDATION: Increase Price' if result['recommendation']=='Increase' else '📉 RECOMMENDATION: Decrease Price'}</b><br><br>
-        Price Elasticity: <b>{result['elasticity']}</b> (a 10% price change → {abs(result['elasticity']*10):.0f}% qty change)<br>
-        Current Margin: <b>{result['current_margin']}%</b> → New Margin: <b>{result['new_margin']}%</b><br>
+        <b>{' RECOMMENDATION: Increase Price' if result['recommendation']=='Increase' else ' RECOMMENDATION: Decrease Price'}</b><br><br>
+        Price Elasticity: <b>{result['elasticity']}</b> (a 10% price change  {abs(result['elasticity']*10):.0f}% qty change)<br>
+        Current Margin: <b>{result['current_margin']}%</b>  New Margin: <b>{result['new_margin']}%</b><br>
         Estimated Revenue Change: <b>{'+' if result['rev_change_pct']>0 else ''}{result['rev_change_pct']}%</b>
         </div>
         """, unsafe_allow_html=True)
@@ -118,7 +123,7 @@ with tabs[1]:
     expiring = products[products["days_until_expiry"] <= 14].copy()
 
     if len(expiring) == 0:
-        st.success("✅ No items require markdown action within 14 days.")
+        st.success("No items require markdown action within 14 days.")
     else:
         # Calculate daily velocity for each SKU
         daily_vel = (sales_df.groupby(["sku_code","store_id"])["qty_sold"]
@@ -228,7 +233,7 @@ with tabs[2]:
         legend=dict(bgcolor="rgba(0,0,0,0)"),
     )
     st.plotly_chart(fig_scatter, use_container_width=True)
-    st.caption("**Top-right**: High margin + inelastic → pricing power available. **Bottom-left**: Price-sensitive, thin margin → optimise via volume.")
+    st.caption("**Top-right**: High margin + inelastic  pricing power available. **Bottom-left**: Price-sensitive, thin margin  optimise via volume.")
 
     st.dataframe(
         el_df[["sku_code","name","category","price","cost","margin_pct","elasticity"]],

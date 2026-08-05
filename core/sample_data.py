@@ -127,9 +127,7 @@ def generate_products() -> pd.DataFrame:
                 "lot_number": f"LOT{2024}{str(i).zfill(3)}",
                 "shelf_days": shelf_days,
                 "barcode": f"{''.join([str(random.randint(0,9)) for _ in range(13)])}",
-                "location": f"Aisle {random.randint(1,12)}-{random.choice('ABCDE')}",
-                
-            })
+                "location": f"Aisle {random.randint(1,12)}-{random.choice('ABCDE')}",            })
     df = pd.DataFrame(rows)
     return df
 
@@ -165,7 +163,7 @@ def generate_sales_history(products_df: pd.DataFrame, days: int = 365) -> pd.Dat
     records = []
     for _, sku_row in skus.iterrows():
         base_demand = cat_velocity.get(sku_row["category"], 10) * store_mult[sku_row["store_id"]]
-        # Price sensitivity: higher price → lower volume (simple elasticity)
+        # Price sensitivity: higher price  lower volume (simple elasticity)
         price_factor = max(0.3, 1.5 - (sku_row["price"] / 10))
         base_demand *= price_factor
 
@@ -313,9 +311,9 @@ def get_data(force_refresh: bool = False) -> dict:
 
     products_df = products_df.merge(abc_df, on="sku_code", how="left")
     products_df = products_df.merge(xyz_df, on="sku_code", how="left")
-    products_df["abc_class"]  = products_df["abc_class"].fillna("C")
-    products_df["xyz_class"]  = products_df["xyz_class"].fillna("Z")
-    products_df["abc_xyz"]    = products_df["abc_class"] + products_df["xyz_class"]
+    products_df["abc_class"] = products_df["abc_class"].fillna("C")
+    products_df["xyz_class"] = products_df["xyz_class"].fillna("Z")
+    products_df["abc_xyz"]   = products_df["abc_class"] + products_df["xyz_class"]
     products_df["stock_value"] = products_df["quantity"] * products_df["cost"]
     products_df["days_until_expiry"] = (
         pd.to_datetime(products_df["expiry_date"]) - pd.Timestamp.today()

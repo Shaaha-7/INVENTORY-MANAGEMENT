@@ -11,13 +11,24 @@ from datetime import datetime, timedelta
 
 from core.sample_data import get_data
 from core.analytics import profit_attribution, reorder_recommendations
+from core.auth import init_session_state, get_current_user, logout_user, has_permission
 
 st.set_page_config(
     page_title="GroceryPOS AI",
-    page_icon="🛒",
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+# ─── Authentication Check ─────────────────────────────────────────────────────
+init_session_state()
+
+if not st.session_state.get("authenticated"):
+    st.switch_page("Login.py")
+
+current_user = get_current_user()
+if not has_permission(current_user["role"], "view_dashboard"):
+    st.error("You don't have permission to view the dashboard")
+    st.stop()
 
 # ─── Global CSS ───────────────────────────────────────────────────────────────
 st.markdown("""
@@ -88,40 +99,66 @@ section[data-testid="stSidebar"] {
 
 # ─── Sidebar ──────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("## 🛒 GroceryPOS AI")
+    st.markdown("##  GroceryPOS AI")
     st.markdown("**Profit Intelligence Platform**")
     st.markdown("---")
+    
+    # User info card
+    st.markdown(f"""
+    <div style="background:#111827;border:1px solid #1f2d45;border-radius:8px;padding:12px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;margin-bottom:8px;">
+            <div style="width:40px;height:40px;background:#00D4AA;border-radius:8px;display:flex;align-items:center;justify-center;font-size:18px;margin-right:12px;">
+                
+            </div>
+            <div>
+                <div style="font-weight:700;font-size:13px;color:#E8EDF5;">{current_user['full_name']}</div>
+                <div style="font-size:10px;color:#6B7280;text-transform:uppercase;letter-spacing:0.05em;">{current_user['role']}</div>
+            </div>
+        </div>
+        <div style="font-size:9px;color:#9CA3AF;font-family:monospace;">@{current_user['username']}</div>
+    </div>
+    """, unsafe_allow_html=True)
 
     store_options = ["All Stores", "S01 — Downtown", "S02 — Marina", "S03 — Deira"]
-    selected_store = st.selectbox("🏪 Store", store_options)
+    selected_store = st.selectbox("Store", store_options)
 
-    date_range = st.selectbox("📅 Period", ["Last 7 Days", "Last 30 Days", "Last 90 Days", "Last 365 Days"], index=1)
+    date_range = st.selectbox("Period", ["Last 7 Days", "Last 30 Days", "Last 90 Days", "Last 365 Days"], index=1)
 
     st.markdown("---")
-    st.markdown("### 🔔 Quick Alerts")
+    st.markdown("###  Quick Alerts")
 
-    data = get_data(r"C:\Users\newadmin\OneDrive\Desktop\grocerypos_ai\sample_data")
-
+    data = get_data()
     products_df = data["products"]
     sales_df    = data["sales"]
+    if "abc_class" not in products_df.columns:
+        products_df["abc_class"] = "C"
+    else:
+        products_df["abc_class"] = products_df["abc_class"].fillna("C")
 
     low_stock    = products_df[products_df["stock_status"].isin(["Critical","Out of Stock"])]
     expiring_soon= products_df[products_df["days_until_expiry"] <= 5]
 
     if len(low_stock):
-        st.markdown(f'<span class="badge-red">⚠ {len(low_stock)} Low Stock</span>', unsafe_allow_html=True)
+        st.markdown(f'<span class="badge-red"> {len(low_stock)} Low Stock</span>', unsafe_allow_html=True)
     if len(expiring_soon):
         st.markdown(f'<span class="badge-orange">⏰ {len(expiring_soon)} Expiring ≤5d</span>', unsafe_allow_html=True)
 
     st.markdown("---")
+    
+    # Logout button
+    if st.button("Logout", use_container_width=True, type="secondary"):
+        logout_user()
+        st.rerun()
+    
+    st.markdown("---")
     st.caption(f"Last refreshed: {datetime.now().strftime('%H:%M:%S')}")
-    if st.button("🔄 Refresh Data"):
+    if st.button("Refresh Data"):
         get_data(force_refresh=True)
         st.rerun()
 
 
 # ─── Main Dashboard ───────────────────────────────────────────────────────────
-st.markdown("# 📊 Profit Intelligence Dashboard")
+st.markdown("# Profit Intelligence Dashboard")
 st.markdown(f"*{datetime.now().strftime('%A, %B %d %Y')}*")
 st.markdown("---")
 
@@ -287,22 +324,22 @@ with col4:
 
 
 # ─── Critical Alerts Table ────────────────────────────────────────────────────
-st.markdown('<div class="section-header">🚨 Action Required — Top Priority Items</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-header"> Action Required — Top Priority Items</div>', unsafe_allow_html=True)
 
 alerts = []
 # Low stock critical
 for _, r in products_df[products_df["stock_status"].isin(["Out of Stock","Critical"])].head(5).iterrows():
-    alerts.append({"Priority": "🔴 CRITICAL", "SKU": r["sku_code"], "Product": r["name"],
+    alerts.append({"Priority": " CRITICAL", "SKU": r["sku_code"], "Product": r["name"],
                    "Store": r["store_id"], "Issue": f"Stock: {r['quantity']} (min: {r['min_stock']})",
                    "Action": "Reorder Immediately"})
 # Expiring soon
 for _, r in products_df[products_df["days_until_expiry"] <= 5].head(5).iterrows():
-    alerts.append({"Priority": "🟠 HIGH", "SKU": r["sku_code"], "Product": r["name"],
+    alerts.append({"Priority": " HIGH", "SKU": r["sku_code"], "Product": r["name"],
                    "Store": r["store_id"], "Issue": f"Expires in {r['days_until_expiry']} days",
                    "Action": "Apply Markdown"})
 # Overstock
 for _, r in products_df[products_df["stock_status"] == "Overstock"].head(3).iterrows():
-    alerts.append({"Priority": "🟡 MEDIUM", "SKU": r["sku_code"], "Product": r["name"],
+    alerts.append({"Priority": " MEDIUM", "SKU": r["sku_code"], "Product": r["name"],
                    "Store": r["store_id"], "Issue": f"Overstock: {r['quantity']} units",
                    "Action": "Run Promotion"})
 
@@ -313,7 +350,7 @@ if alerts:
                      "Action"  : st.column_config.TextColumn(width="medium"),
                  })
 else:
-    st.success("✅ No critical alerts — operations running smoothly.")
+    st.success("No critical alerts — operations running smoothly.")
 
 st.markdown("---")
-st.caption("🧠 Powered by TFT Demand Forecasting  |  Data refreshes every 15 minutes  |  GroceryPOS AI v2.0")
+st.caption("Powered by TFT Demand Forecasting  |  Data refreshes every 15 minutes  |  GroceryPOS AI v2.0")

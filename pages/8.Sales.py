@@ -1,5 +1,5 @@
 """
-pages/8_Sales.py
+pages/8.Sales.py
 Sales history, transaction drill-down, revenue trends
 """
 
@@ -10,17 +10,22 @@ import plotly.express as px
 
 from core.sample_data import get_data
 
+from pages._auth_header import require_auth
+
 st.set_page_config(page_title="Sales | GroceryPOS AI", layout="wide")
+
+# ─── Auth Check ───────────────────────────────────────────────────────────────
+user = require_auth("view_sales")
+
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;800&display=swap');
 html,[class*="css"]{font-family:'Syne',sans-serif;}.block-container{padding:1.5rem 2rem;}
 .section-header{font-size:1rem;font-weight:800;color:#00D4AA;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #1f2d45;padding-bottom:8px;margin-bottom:14px;}
 </style>""", unsafe_allow_html=True)
 
-st.markdown("# 🛒 Sales History")
+st.markdown("# Sales History")
 
-data = get_data(r"C:\Users\newadmin\OneDrive\Desktop\grocerypos_ai\sample_data")
-
+data     = get_data()
 sales_df = data["sales"]
 
 # ─── Filters ──────────────────────────────────────────────────────────────────
@@ -150,4 +155,4 @@ st.dataframe(
 )
 
 csv = disp.to_csv(index=False)
-st.download_button("⬇️ Export Sales Data", csv, "sales_export.csv", "text/csv")
+st.download_button("Export Sales Data", csv, "sales_export.csv", "text/csv")

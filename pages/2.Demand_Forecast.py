@@ -1,5 +1,5 @@
 """
-pages/2_Demand_Forecast.py
+pages/2.Demand_Forecast.py
 AI-powered demand forecasting with TFT model integration
 """
 
@@ -12,7 +12,13 @@ from datetime import datetime
 from core.sample_data import get_data
 from core.analytics import forecast_demand_statistical, reorder_recommendations
 
+from pages._auth_header import require_auth
+
 st.set_page_config(page_title="Demand Forecast | GroceryPOS AI", layout="wide")
+
+# ─── Auth Check ───────────────────────────────────────────────────────────────
+user = require_auth("view_forecast")
+
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;800&display=swap');
 html,[class*="css"]{font-family:'Syne',sans-serif;}.block-container{padding:1.5rem 2rem;}
@@ -20,11 +26,10 @@ html,[class*="css"]{font-family:'Syne',sans-serif;}.block-container{padding:1.5r
 .insight-box{background:#111827;border:1px solid #1f2d45;border-left:3px solid #00D4AA;border-radius:8px;padding:14px 18px;margin:8px 0;}
 </style>""", unsafe_allow_html=True)
 
-st.markdown("# 🔮 AI Demand Forecasting")
+st.markdown("# AI Demand Forecasting")
 st.markdown("*TFT model  +  Statistical baseline  |  P10/P50/P90 quantile predictions*")
 
-data = get_data(r"C:\Users\newadmin\OneDrive\Desktop\grocerypos_ai\sample_data")
-
+data     = get_data()
 products = data["products"]
 sales_df = data["sales"]
 
@@ -113,7 +118,7 @@ for _, row in forecast_df[forecast_df["is_weekend"]].iterrows():
     fig.add_vrect(
         x0=row["date"], x1=row["date"],
         fillcolor="rgba(245,158,11,0.05)", line_width=0,
-        annotation_text="🏖", annotation_position="top left",
+        annotation_text="", annotation_position="top left",
     )
 
 fig.update_layout(
@@ -133,7 +138,7 @@ col_tbl, col_insight = st.columns([3,2])
 with col_tbl:
     st.markdown('<div class="section-header">Daily Forecast Table</div>', unsafe_allow_html=True)
     tbl = forecast_df.copy()
-    tbl["Weekend"] = tbl["is_weekend"].map({True:"🏖 Yes", False:"No"})
+    tbl["Weekend"] = tbl["is_weekend"].map({True:" Yes", False:"No"})
     tbl = tbl[["date","day_name","p10","p50","p90","Weekend"]]
     tbl.columns = ["Date","Day","P10","P50 (Order Base)","P90 (Safety)","Weekend"]
     st.dataframe(tbl, hide_index=True, use_container_width=True, height=320)
@@ -149,7 +154,7 @@ with col_insight:
 
     st.markdown(f"""
     <div class="insight-box">
-    <b>📊 {horizon}-Day Demand Summary</b><br><br>
+    <b> {horizon}-Day Demand Summary</b><br><br>
     P50 Total Demand: <b>{total_p50:.0f} units</b><br>
     P90 Total Demand: <b>{total_p90:.0f} units</b><br>
     Current Stock:    <b>{current_stock} units</b><br>
@@ -160,10 +165,10 @@ with col_insight:
     order_needed = max(0, int(total_p90) + safety_stock - current_stock)
     st.markdown(f"""
     <div class="insight-box" style="border-color: {'#EF4444' if order_needed>0 else '#00D4AA'}">
-    <b>{'🛒 ORDER RECOMMENDED' if order_needed > 0 else '✅ STOCK SUFFICIENT'}</b><br><br>
+    <b>{' ORDER RECOMMENDED' if order_needed > 0 else ' STOCK SUFFICIENT'}</b><br><br>
     Suggested Order Qty: <b>{order_needed} units</b><br>
     Days of Cover (P50): <b>{(current_stock / max(0.1, total_p50/horizon)):.1f} days</b><br>
-    Stockout Risk (P90): <b>{'⚠ HIGH' if current_stock < total_p90 else 'LOW'}</b>
+    Stockout Risk (P90): <b>{' HIGH' if current_stock < total_p90 else 'LOW'}</b>
     </div>
     """, unsafe_allow_html=True)
 
@@ -173,7 +178,7 @@ with col_insight:
         uplift = (wknd_avg / max(0.1, wkday_avg) - 1) * 100
         st.markdown(f"""
         <div class="insight-box">
-        <b>📈 Weekend Demand Uplift</b><br><br>
+        <b> Weekend Demand Uplift</b><br><br>
         Weekday avg: <b>{wkday_avg:.1f} units/day</b><br>
         Weekend avg: <b>{wknd_avg:.1f} units/day</b><br>
         Uplift: <b>+{uplift:.0f}%</b>
@@ -182,7 +187,7 @@ with col_insight:
 
 # ─── Bulk Reorder Recommendations ────────────────────────────────────────────
 st.markdown("---")
-st.markdown('<div class="section-header">📋 Reorder Recommendations — All SKUs</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-header"> Reorder Recommendations — All SKUs</div>', unsafe_allow_html=True)
 
 reorder_df = reorder_recommendations(products, sales_df)
 urgent = reorder_df[reorder_df["needs_reorder"]].sort_values("order_urgency")
@@ -206,4 +211,4 @@ st.dataframe(
 )
 
 total_order_cost = display["Est. Order Cost"].sum()
-st.info(f"💰 Total estimated reorder investment: **AED {total_order_cost:,.2f}** across {len(display)} SKU-store pairs")
+st.info(f" Total estimated reorder investment: **AED {total_order_cost:,.2f}** across {len(display)} SKU-store pairs")

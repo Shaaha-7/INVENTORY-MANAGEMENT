@@ -1,5 +1,5 @@
 """
-pages/4_Waste_Reduction.py
+pages/4.Waste_Reduction.py
 Waste analysis, dead stock detection, and clearance recommendations
 """
 
@@ -12,18 +12,23 @@ from datetime import datetime
 from core.sample_data import get_data
 from core.analytics import detect_dead_stock
 
+from pages._auth_header import require_auth
+
 st.set_page_config(page_title="Waste Reduction | GroceryPOS AI", layout="wide")
+
+# ─── Auth Check ───────────────────────────────────────────────────────────────
+user = require_auth("view_waste")
+
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;800&display=swap');
 html,[class*="css"]{font-family:'Syne',sans-serif;}.block-container{padding:1.5rem 2rem;}
 .section-header{font-size:1rem;font-weight:800;color:#00D4AA;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #1f2d45;padding-bottom:8px;margin-bottom:14px;}
 </style>""", unsafe_allow_html=True)
 
-st.markdown("# ♻️ Waste Reduction & Dead Stock")
+st.markdown("# Waste Reduction & Dead Stock")
 st.markdown("*Recover margin lost to expiry, damage, and slow-moving inventory*")
 
-data = get_data(r"C:\Users\newadmin\OneDrive\Desktop\grocerypos_ai\sample_data")
-
+data = get_data()
 products  = data["products"]
 sales_df  = data["sales"]
 waste_df  = data["waste"]
@@ -41,7 +46,7 @@ k3.metric("Stock At Risk (≤14d)",     f"AED {total_at_risk:,.0f}")
 k4.metric("Dead Stock (30d no sale)", f"{len(detect_dead_stock(products, sales_df))} SKUs")
 
 st.markdown("---")
-tabs = st.tabs(["🗑 Waste Analysis", "🧟 Dead Stock", "📉 Waste Trend"])
+tabs = st.tabs([" Waste Analysis", " Dead Stock", " Waste Trend"])
 
 # ─── Tab 1: Waste Analysis ────────────────────────────────────────────────────
 with tabs[0]:
@@ -100,16 +105,16 @@ with tabs[0]:
 
 # ─── Tab 2: Dead Stock ────────────────────────────────────────────────────────
 with tabs[1]:
-    st.markdown('<div class="section-header">🧟 Dead Stock — Zero Sales in Last 30 Days</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header"> Dead Stock — Zero Sales in Last 30 Days</div>', unsafe_allow_html=True)
     st.markdown("These items tie up working capital with no revenue. Act immediately.")
 
     dead = detect_dead_stock(products, sales_df, no_sale_days=30)
 
     if len(dead) == 0:
-        st.success("✅ No dead stock detected — all SKUs have sold in the past 30 days!")
+        st.success("No dead stock detected — all SKUs have sold in the past 30 days!")
     else:
         total_tied = dead["tied_capital"].sum()
-        st.warning(f"⚠️ **AED {total_tied:,.0f}** of working capital is tied up in {len(dead)} dead-stock SKU-store pairs.")
+        st.warning(f" **AED {total_tied:,.0f}** of working capital is tied up in {len(dead)} dead-stock SKU-store pairs.")
 
         action_counts = dead["suggested_action"].value_counts()
         col_a,col_b,col_c,col_d = st.columns(4)
@@ -188,6 +193,6 @@ with tabs[2]:
         target_reduction = 0.30
         annual_saving = avg_weekly * 52 * target_reduction
         st.success(
-            f"📊 **Waste Reduction Opportunity**: Achieving industry-best 2% waste rate "
+            f" **Waste Reduction Opportunity**: Achieving industry-best 2% waste rate "
             f"would save approximately **AED {annual_saving:,.0f}/year** based on current trend."
         )

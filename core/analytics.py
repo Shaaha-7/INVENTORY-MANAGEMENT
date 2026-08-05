@@ -23,7 +23,7 @@ def price_elasticity(sales_df: pd.DataFrame, sku_code: str) -> float:
     """
     Estimate price elasticity of demand from sales history.
     Uses weekly aggregation + log-log regression proxy.
-    Returns elasticity (negative number; e.g. -1.8 means 10% price ↑ → 18% qty ↓)
+    Returns elasticity (negative number; e.g. -1.8 means 10% price   18% qty )
     """
     sku_sales = sales_df[sales_df["sku_code"] == sku_code].copy()
     if len(sku_sales) < 30:
