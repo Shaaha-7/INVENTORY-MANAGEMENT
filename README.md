@@ -135,4 +135,4 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for Docker, manual (systemd), SSL/Let's Encry
 
 ## Author
 
-**Shabeer Ahamed K**
+**Shabeer Ahamed.K**
